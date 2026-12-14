@@ -102,6 +102,8 @@ class nnUNetPredictor(object):
             print(f'WARNING: Unable to locate trainer class {trainer_name} in nnunetv2.training.nnUNetTrainer. '
                                f'Please place it there (in any .py file)!\nDefault to nnUNetTrainer')
             trainer_name = "nnUNetTrainer"
+            trainer_class = recursive_find_python_class(join(nnunetv2.__path__[0], "training", "nnUNetTrainer"),
+                                            trainer_name, 'nnunetv2.training.nnUNetTrainer')
             
         network = trainer_class.build_network_architecture(
             configuration_manager.network_arch_class_name,
@@ -385,7 +387,7 @@ class nnUNetPredictor(object):
                     proceed = not check_workers_alive_and_busy(export_pool, worker_list, r, allowed_num_queued=2)
 
                 # convert to numpy to prevent uncatchable memory alignment errors from multiprocessing serialization of torch tensors
-                prediction = self.predict_logits_from_preprocessed_data(data).cpu().detach().numpy()
+                prediction = self.predict_logits_from_preprocessed_data(data).cpu().detach().numpy().astype(np.float16, copy=False)
 
                 if ofile is not None:
                     print('sending off prediction to background worker for resampling and export')
