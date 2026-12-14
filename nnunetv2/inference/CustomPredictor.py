@@ -159,6 +159,8 @@ class SpeedyPredictor(nnUNetPredictor):
             print(f'WARNING: Unable to locate trainer class {trainer_name} in nnunetv2.training.nnUNetTrainer. '
                             f'Please place it there (in any .py file)!\nDefault to nnUNetTrainer')
             trainer_name = "nnUNetTrainer"
+            trainer_class = recursive_find_python_class(join(nnunetv2.__path__[0], "training", "nnUNetTrainer"),
+                                                                trainer_name, 'nnunetv2.training.nnUNetTrainer')
 
         network = trainer_class.build_network_architecture(
             configuration_manager.network_arch_class_name,
